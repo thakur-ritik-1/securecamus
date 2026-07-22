@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head', { title: 'Sign in — SecureCampus' }) %></head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="brand"><span class="dot"></span> SecureCampus</a>
+      <div class="nav-links"><a href="/register" class="btn btn-ghost">Create account</a></div>
+    </nav>
+  </div>
+
+  <div class="auth-wrap">
+    <div style="width: 100%; max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; align-items: center;">
+
+    <div class="eval-callout">
+      <span class="eval-label">For evaluators</span>
+      <p class="eval-title">See the full AAA project write-up — architecture, security controls, and a guided demo — before signing in.</p>
+      <a href="/project-details" class="btn btn-primary">📋 View full project details</a>
+    </div>
+
+    <div class="auth-card">
+      <h2>Sign in</h2>
+      <p class="lede">Authenticate to reach your resources.</p>
+
+      <% if (error) { %><div class="alert"><%= error %></div><% } %>
+
+      <form method="POST" action="/login">
+        <input type="hidden" name="next" value="<%= next %>">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+
+      <div class="auth-foot">No account? <a href="/register" style="color: var(--accent);">Register</a></div>
+    </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head', { title: 'SecureCampus — AAA Resource Portal' }) %></head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="brand"><span class="dot"></span> SecureCampus</a>
+      <div class="nav-links">
+        <% if (user) { %>
+          <a href="/dashboard" class="btn btn-ghost">Dashboard</a>
+        <% } else { %>
+          <a href="/login" class="btn btn-ghost">Sign in</a>
+          <a href="/register" class="btn btn-primary">Get access</a>
+        <% } %>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Authentication &middot; Authorization &middot; Accounting</div>
+        <h1 class="headline">Every login leaves<br><span class="accent">a verifiable trace.</span></h1>
+        <p class="sub">SecureCampus is a resource portal built around the AAA security model: prove who you are, get only the access your role allows, and know that every action is written to an immutable ledger.</p>
+        <div class="hero-actions">
+          <a href="/register" class="btn btn-primary">Create an account</a>
+          <a href="/login" class="btn btn-ghost">Sign in</a>
+        </div>
+        <div class="credentials-hint">
+          Demo accounts &mdash; admin: <b>admin</b> / <b>Admin@12345</b><br>
+          student: <b>alice</b> / <b>Student@123</b>
+        </div>
+      </div>
+
+      <div class="ledger">
+        <div class="ledger-head">
+          <span>access_ledger.log</span>
+          <div class="traffic"><span></span><span></span><span></span></div>
+        </div>
+        <div class="ledger-body">
+          <div class="ledger-row"><span class="dot success"></span><span class="ledger-time">10:41:02</span><span class="ledger-msg"><span class="user">alice</span> authenticated successfully</span><span class="badge success">login</span></div>
+          <div class="ledger-row"><span class="dot failure"></span><span class="ledger-time">10:41:19</span><span class="ledger-msg"><span class="user">unknown</span> failed authentication (bad password)</span><span class="badge failure">login</span></div>
+          <div class="ledger-row"><span class="dot warning"></span><span class="ledger-time">10:42:07</span><span class="ledger-msg"><span class="user">alice</span> denied access to /admin</span><span class="badge warning">authz</span></div>
+          <div class="ledger-row"><span class="dot success"></span><span class="ledger-time">10:44:55</span><span class="ledger-msg"><span class="user">admin</span> viewed the access ledger</span><span class="badge success">accounting</span></div>
+          <div class="ledger-row"><span class="dot success"></span><span class="ledger-time">10:45:30</span><span class="ledger-msg"><span class="user">admin</span> promoted <span class="user">alice</span> role check</span><span class="badge success">admin</span></div>
+          <div class="ledger-row"><span class="dot failure"></span><span class="ledger-time">10:46:12</span><span class="ledger-msg"><span class="user">unknown</span> rate-limited after 10 attempts</span><span class="badge failure">login</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pillars">
+      <div class="pillar">
+        <div class="letter">A</div>
+        <h3>Authentication</h3>
+        <p>Passwords are hashed with bcrypt (12 rounds) and never stored or compared in plaintext. Sessions rotate their ID on login to resist fixation.</p>
+      </div>
+      <div class="pillar">
+        <div class="letter">A</div>
+        <h3>Authorization</h3>
+        <p>Every route checks the signed-in user's role before rendering. Students see course resources; only admins reach the ledger and user management.</p>
+      </div>
+      <div class="pillar">
+        <div class="letter">A</div>
+        <h3>Accounting</h3>
+        <p>Logins, logouts, denied access, and admin actions are all written to a durable SQLite audit table with timestamp, actor, and IP address.</p>
+      </div>
+    </section>
+
+    <div class="footer-note">SecureCampus &mdash; built for a cybersecurity lab exercise on AAA architecture.</div>
+  </div>
+</body>
+</html>

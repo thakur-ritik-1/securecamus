@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head', { title: 'Dashboard — SecureCampus' }) %></head>
+<body>
+  <div class="container">
+    <nav class="app-nav">
+      <a href="/" class="brand"><span class="dot"></span> SecureCampus</a>
+      <div class="nav-links">
+        <span style="color: var(--muted); font-family: var(--font-mono); font-size: 0.85rem;">
+          <%= user.username %><span class="role-pill <%= user.role %>"><%= user.role %></span>
+        </span>
+        <% if (user.role === 'admin') { %><a href="/admin" class="btn btn-ghost">Admin</a><% } %>
+        <form method="POST" action="/logout" style="display:inline;">
+          <button type="submit" class="btn btn-ghost">Sign out</button>
+        </form>
+      </div>
+    </nav>
+
+    <h1 class="page-title">Resource vault</h1>
+    <p class="page-sub">You're viewing this because your session passed authentication, and your role (<%= user.role %>) passed authorization for these items.</p>
+
+    <div class="resource-grid">
+      <% resources.forEach(r => { %>
+        <div class="resource-card <%= r.min_role === 'admin' ? 'restricted' : '' %>">
+          <div class="cat"><%= r.category %><% if (r.min_role === 'admin') { %> · restricted<% } %></div>
+          <h3><%= r.title %></h3>
+          <p><%= r.description %></p>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="footer-note">This page view was written to the accounting log with your username, timestamp, and IP.</div>
+  </div>
+</body>
+</html>

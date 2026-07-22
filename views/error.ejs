@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head', { title: code + ' — SecureCampus' }) %></head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="brand"><span class="dot"></span> SecureCampus</a>
+    </nav>
+  </div>
+  <div class="error-wrap">
+    <p class="error-code"><%= code %></p>
+    <h2 style="font-family: var(--font-display); margin: 0 0 10px;"><%= code === 403 ? 'Access denied' : 'Not found' %></h2>
+    <p style="color: var(--muted); max-width: 46ch;"><%= message %></p>
+    <a href="/" class="btn btn-primary" style="margin-top: 20px;">Back to safety</a>
+  </div>
+</body>
+</html>

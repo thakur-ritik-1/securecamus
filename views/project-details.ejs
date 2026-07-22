@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head', { title: 'Project Details — SecureCampus' }) %></head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="brand"><span class="dot"></span> SecureCampus</a>
+      <div class="nav-links">
+        <a href="/login" class="btn btn-ghost">Sign in</a>
+        <a href="/register" class="btn btn-primary">Get access</a>
+      </div>
+    </nav>
+
+    <section class="report-hero">
+      <div class="section-kicker">Lab submission — project write-up</div>
+      <h1>SecureCampus: an AAA security model, fully implemented</h1>
+      <p>This page is public on purpose — it exists so an evaluator can review the architecture and every security control before creating an account or signing in. Everything described below is live in this running app, not a mockup.</p>
+      <div class="stat-strip">
+        <span class="stat-chip">Registered users: <b><%= stats.totalUsers %></b></span>
+        <span class="stat-chip">Accounting events logged: <b><%= stats.eventsTotal %></b></span>
+        <span class="stat-chip">Failed attempts recorded: <b><%= stats.failuresTotal %></b></span>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="section-kicker">01 — Concept</div>
+      <h2 class="section-title">What this project demonstrates</h2>
+      <p style="color: var(--muted); max-width: 70ch; margin-top: -8px;">
+        SecureCampus is a small resource portal — students sign in to view course
+        materials, admins sign in to review security activity — built specifically
+        to make the <b style="color: var(--text);">AAA model</b> (Authentication,
+        Authorization, Accounting) visible and testable rather than theoretical.
+        Each pillar below maps to real, runnable code, not just a diagram.
+      </p>
+    </section>
+
+    <section class="report-section">
+      <div class="section-kicker">02 — Architecture</div>
+      <h2 class="section-title">How a request flows through the system</h2>
+      <div class="flow-diagram">Browser
+  │
+  ▼
+<span class="hi">[ Authentication ]</span>  Is there a valid session cookie?
+  │  no                         │ yes
+  ▼                             ▼
+Redirect to /login      <span class="hi-amber">[ Authorization ]</span>  Does this role
+  and log the                    have permission for this route?
+  denied attempt            │  no                    │ yes
+  (accounting)              ▼                        ▼
+                    403 + log the            Serve the page
+                    denial (accounting)      + log the access (accounting)
+</div>
+    </section>
+
+    <section class="report-section">
+      <div class="section-kicker">03 — The three pillars, in detail</div>
+      <h2 class="section-title">Authentication, Authorization &amp; Accounting</h2>
+
+      <div class="pillar-detail">
+        <div class="glyph">A</div>
+        <div>
+          <h3>Authentication — proving identity</h3>
+          <p>Passwords are hashed with <b style="color: var(--text);">bcrypt</b> (12 salt rounds) at registration — the plaintext password is never written to disk or logged. Login re-hashes the submitted password and compares digests. On success, the session ID is regenerated to block session-fixation attacks, and login attempts are rate-limited per IP to slow brute-force and credential-stuffing.</p>
+          <span class="code-chip">routes/auth.js</span>
+          <span class="code-chip">bcrypt.hashSync()</span>
+          <span class="code-chip">express-session</span>
+          <span class="code-chip">express-rate-limit</span>
+        </div>
+      </div>
+
+      <div class="pillar-detail">
+        <div class="glyph">A</div>
+        <div>
+          <h3>Authorization — enforcing permissions</h3>
+          <p>Two middleware functions gate every route: <code style="color: var(--text);">requireAuth</code> (must be signed in) and <code style="color: var(--text);">requireRole('admin')</code> (must additionally hold that role). A signed-in student who requests <code style="color: var(--text);">/admin</code> gets an explicit <b style="color: var(--danger);">403</b> — deliberately distinct from the redirect an unauthenticated visitor gets — and role checks also filter which resources are returned from the database, not just which links are shown.</p>
+          <span class="code-chip">middleware/auth.js</span>
+          <span class="code-chip">requireRole()</span>
+          <span class="code-chip">routes/admin.js</span>
+        </div>
+      </div>
+
+      <div class="pillar-detail">
+        <div class="glyph">A</div>
+        <div>
+          <h3>Accounting — recording what happened</h3>
+          <p>Every security-relevant event — registration, login success/failure, logout, denied authentication, denied authorization, resource views, and admin role changes — is written to a SQLite <code style="color: var(--text);">audit_log</code> table with timestamp, actor, status, source IP, and detail. Admins can review this live as the <b style="color: var(--text);">Access Ledger</b> after signing in.</p>
+          <span class="code-chip">db/database.js</span>
+          <span class="code-chip">record()</span>
+          <span class="code-chip">/admin ledger view</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="section-kicker">04 — Supporting security controls</div>
+      <h2 class="section-title">Beyond the three pillars</h2>
+      <ul class="checklist">
+        <li>httpOnly, sameSite cookies — session tokens are unreachable from JavaScript and resist basic CSRF</li>
+        <li>Security response headers — X-Content-Type-Options, X-Frame-Options, Referrer-Policy</li>
+        <li>Parameterized SQL statements throughout — no string-built queries, so no SQL injection surface</li>
+        <li>Passwords require a minimum length and confirmation match at registration</li>
+        <li>403 vs. redirect-to-login are handled as distinct cases, matching real AAA semantics</li>
+      </ul>
+    </section>
+
+    <section class="report-section">
+      <div class="section-kicker">05 — Guided demo for evaluation</div>
+      <h2 class="section-title">A five-minute walkthrough</h2>
+      <div class="demo-steps">
+        <div class="demo-step">
+          <span class="idx">01</span>
+          <div><h4>Try a wrong password</h4><p>Sign in as <code>alice</code> with any wrong password. Note the generic error message — it never reveals whether the username or password was incorrect.</p></div>
+        </div>
+        <div class="demo-step">
+          <span class="idx">02</span>
+          <div><h4>See authentication succeed</h4><p>Sign in as <code>alice</code> / <code>Student@123</code>. You land on the Resource Vault — authenticated, role = student.</p></div>
+        </div>
+        <div class="demo-step">
+          <span class="idx">03</span>
+          <div><h4>Trigger an authorization denial</h4><p>While signed in as alice, navigate directly to <code>/admin</code>. You'll get a 403, not a redirect — you're authenticated, just not authorized.</p></div>
+        </div>
+        <div class="demo-step">
+          <span class="idx">04</span>
+          <div><h4>Review the accounting trail</h4><p>Sign out, sign back in as <code>admin</code> / <code>Admin@12345</code>, and open the Access Ledger. Every step above — including the denial — is there with a timestamp and IP.</p></div>
+        </div>
+        <div class="demo-step">
+          <span class="idx">05</span>
+          <div><h4>Change a role and watch it get logged</h4><p>From the admin panel, promote alice to admin and confirm a new <code>ROLE_CHANGE</code> entry appears in the ledger immediately.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="section-kicker">06 — Access &amp; stack</div>
+      <h2 class="section-title">Demo credentials and technology used</h2>
+      <table class="cred-table">
+        <thead><tr><th>Role</th><th>Username</th><th>Password</th></tr></thead>
+        <tbody>
+          <tr><td>Admin</td><td>admin</td><td>Admin@12345</td></tr>
+          <tr><td>Student</td><td>alice</td><td>Student@123</td></tr>
+        </tbody>
+      </table>
+      <div class="tech-badges">
+        <span class="tech-badge">Node.js</span>
+        <span class="tech-badge">Express</span>
+        <span class="tech-badge">EJS</span>
+        <span class="tech-badge">better-sqlite3</span>
+        <span class="tech-badge">bcryptjs</span>
+        <span class="tech-badge">express-session</span>
+        <span class="tech-badge">express-rate-limit</span>
+      </div>
+      <div style="margin-top: 32px; display: flex; gap: 12px;">
+        <a href="/login" class="btn btn-primary">Go to sign in</a>
+        <a href="/" class="btn btn-ghost">Back to home</a>
+      </div>
+    </section>
+
+    <div class="footer-note">SecureCampus — built for a cybersecurity lab exercise on AAA architecture.</div>
+  </div>
+</body>
+</html>

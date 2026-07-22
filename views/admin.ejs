@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><%- include('partials/head', { title: 'Admin — SecureCampus' }) %></head>
+<body>
+  <div class="container">
+    <nav class="app-nav">
+      <a href="/" class="brand"><span class="dot"></span> SecureCampus</a>
+      <div class="nav-links">
+        <span style="color: var(--muted); font-family: var(--font-mono); font-size: 0.85rem;">
+          <%= user.username %><span class="role-pill <%= user.role %>"><%= user.role %></span>
+        </span>
+        <a href="/dashboard" class="btn btn-ghost">Vault</a>
+        <form method="POST" action="/logout" style="display:inline;">
+          <button type="submit" class="btn btn-ghost">Sign out</button>
+        </form>
+      </div>
+    </nav>
+
+    <h1 class="page-title">Access ledger</h1>
+    <p class="page-sub">Every authentication and authorization event, in order. This is the accounting layer of AAA.</p>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num"><%= stats.totalUsers %></div><div class="label">Total users</div></div>
+      <div class="stat-card"><div class="num"><%= stats.admins %></div><div class="label">Admins</div></div>
+      <div class="stat-card"><div class="num" style="color: var(--danger);"><%= stats.failuresLast24h %></div><div class="label">Failures (24h)</div></div>
+      <div class="stat-card"><div class="num"><%= stats.eventsTotal %></div><div class="label">Events logged</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Recent events</h3><span style="color: var(--muted); font-family: var(--font-mono); font-size: 0.78rem;">last 200</span></div>
+      <div class="panel-body">
+        <table class="log-table">
+          <thead><tr><th></th><th>Time (UTC)</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr></thead>
+          <tbody>
+            <% logs.forEach(l => { %>
+              <tr>
+                <td><span class="dot <%= l.status %>"></span></td>
+                <td><%= l.created_at %></td>
+                <td><%= l.username %></td>
+                <td><%= l.action %></td>
+                <td style="color: var(--muted);"><%= l.details %></td>
+                <td style="color: var(--muted);"><%= l.ip_address %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Users &amp; roles</h3></div>
+      <div class="panel-body">
+        <table class="log-table">
+          <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Last login</th><th>Change role</th></tr></thead>
+          <tbody>
+            <% users.forEach(u => { %>
+              <tr>
+                <td><%= u.username %></td>
+                <td style="color: var(--muted);"><%= u.email %></td>
+                <td><span class="role-pill <%= u.role %>"><%= u.role %></span></td>
+                <td style="color: var(--muted);"><%= u.created_at %></td>
+                <td style="color: var(--muted);"><%= u.last_login || '—' %></td>
+                <td>
+                  <form method="POST" action="/admin/users/<%= u.id %>/role" style="display:flex; gap:8px;">
+                    <select name="role" class="role-select">
+                      <option value="student" <%= u.role === 'student' ? 'selected' : '' %>>student</option>
+                      <option value="admin" <%= u.role === 'admin' ? 'selected' : '' %>>admin</option>
+                    </select>
+                    <button type="submit" class="btn btn-ghost" style="padding: 5px 10px; font-size: 0.78rem;">Apply</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer-note">Viewing this page itself required your session (authentication) and your admin role (authorization) — and this view was just logged (accounting).</div>
+  </div>
+</body>
+</html>
